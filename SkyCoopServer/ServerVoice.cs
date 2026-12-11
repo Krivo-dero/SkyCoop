@@ -125,7 +125,11 @@ namespace SkyCoopServer
         public void StartServer(int port, int maxPlayers, string key = Packet.c_Key)
         {
             Logger.Log("[ServerVoice] Starting voice server");
-            m_Instance.Start(port);
+            if (!m_Instance.Start(port))
+            {
+                Logger.Log(ConsoleColor.Red, $"Voice chat unavailable: could not open UDP port {port}.");
+                return;
+            }
 
             m_Listener.ConnectionRequestEvent += request =>
             {

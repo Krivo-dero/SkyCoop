@@ -129,7 +129,11 @@ namespace SkyCoopServer
 
             if (m_LoadedScenes.TryGetValue(SceneName, out Data))
             {
-                Data.SaveToFile(ServerInstance);
+                if (!Data.SaveToFile(ServerInstance))
+                {
+                    Logger.Log($"Keeping {SceneName} in memory for the next save attempt.");
+                    return;
+                }
                 SkyCoopServer.Logger.Log($"{SceneName} has been unloaded");
                 m_LoadedScenes.Remove(SceneName);
             }

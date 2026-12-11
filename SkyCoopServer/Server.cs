@@ -682,6 +682,11 @@ namespace SkyCoopServer
 
         public void StartServer(int port = c_DefaultPort, int maxPlayers = 10, string key = Packet.c_Key)
         {
+            if (!m_Instance.Start(port))
+            {
+                Logger.Log(ConsoleColor.Red, $"Could not open UDP port {port} for hosting.");
+                return;
+            }
             ChangeGameMode(m_Config.m_GameMode);
 
             m_NetworkHelper = new NetworkHelper(port, "SkyCoopServer");
@@ -689,7 +694,6 @@ namespace SkyCoopServer
 
             m_PlayersData.InitilizePlayers(maxPlayers);
             Logger.Log(ConsoleColor.Green, "[Server] Starting server");
-            m_Instance.Start(port);
 
             m_Listener.ConnectionRequestEvent += request =>
             {
@@ -739,6 +743,7 @@ namespace SkyCoopServer
         {
             m_VoiceServer = new ServerVoice(this);
             m_VoiceServer.StartServer(m_Config.m_VoicePort, m_Config.m_MaxPlayers);
+            if (!m_VoiceServer.m_IsReady) m_Config.m_VoicePort = 0;
         }
 
         public bool SetVoiceIDForPlayer(int ClientID, int VoiceID)

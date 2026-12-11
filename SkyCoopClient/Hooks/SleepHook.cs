@@ -17,6 +17,7 @@ namespace SkyCoopClient
         public static float s_DesiredTimeToSleep = 0;
         public static bool s_PassTimeMode = false;
         public static bool s_PassingTime = false;
+        private static float s_SleepStartServerHours;
         public static float s_PassTimeStartTOD = 0;
 
         // Rest.m_SleepFadeOutSeconds это 8 секунд
@@ -62,7 +63,7 @@ namespace SkyCoopClient
 
                 if (ModMain.Client != null && ModMain.Client.m_IsReady)
                 {
-                    if (ModMain.Client.m_Rules.m_Fatigue)
+                    if (ModMain.Client.m_Rules.m_Fatigue && ModMain.Client.m_Config.m_GameMode != "Sandbox")
                     {
                         if(fatigueValue > 0)
                         {
@@ -201,7 +202,7 @@ namespace SkyCoopClient
             {
                 if (!ModMain.IsMultiplayer()) { return true; }
 
-                OnStartSleeping(__instance, b);
+                OnStartSleeping(__instance, b, durationHours);
                 return false;
             }
         }
@@ -213,7 +214,7 @@ namespace SkyCoopClient
             {
                 if (!ModMain.IsMultiplayer()) { return true; }
 
-                OnStartSleeping(__instance, b);
+                OnStartSleeping(__instance, b, durationHours);
                 return false;
             }
         }
@@ -369,7 +370,7 @@ namespace SkyCoopClient
             if (Panel)
             {
                 Panel_Rest_OnRest.s_ByPass = true;
-                Panel.DoRest(12, true);
+                Panel.DoRest(Panel.m_SleepHours, true);
                 Panel_Rest_OnRest.s_ByPass = false;
 
                 if (GameManager.m_Rest && GameManager.m_Rest.m_Bed) // Значит уснул
@@ -637,7 +638,7 @@ namespace SkyCoopClient
             }
         }
 
-        public static void OnStartSleeping(Rest Rest, Bed b)
+        public static void OnStartSleeping(Rest Rest, Bed b, int durationHours)
         {
             Rest.m_NumSecondsSleeping = 0;
             Rest.MaybeTriggerAchievement(b);
@@ -645,8 +646,10 @@ namespace SkyCoopClient
             Rest.m_ShouldInterruptWhenFreezing = false;
             Rest.m_Sleeping = true;
             Rest.m_WakeUpAtFullRest = true;
-            Rest.m_SleepDurationHours = 12;
-            Rest.m_SleepDurationSeconds = 43200;
+            Rest.m_SleepDurationHours = durationHours;
+            Rest.m_SleepDurationSeconds = durationHours * 3600;
+            s_DesiredTimeToSleep = Rest.m_SleepDurationSeconds;
+            s_SleepStartServerHours = ModMain.Client.m_LastServerTime;
             GameManager.GetLogComponent().AddItem(Localization.Get("GAMEPLAY_Wenttosleep"));
 
             UnequipToSleep();
@@ -756,7 +759,7 @@ namespace SkyCoopClient
 
                 if (GameManager.m_Rest.IsSleeping())
                 {
-                    if (InputManager.GetEscapePressed(InputManager.m_CurrentContext) || (Utils.IsGamepadActive() && InputManager.GetPutBackPressed(InputManager.m_CurrentContext)) || GameManager.m_Rest.m_NumSecondsSleeping > s_DesiredTimeToSleep)
+                    if (InputManager.GetEscapePressed(InputManager.m_CurrentContext) || (Utils.IsGamepadActive() && InputManager.GetPutBackPressed(InputManager.m_CurrentContext)) || (ModMain.Client.m_LastServerTime - s_SleepStartServerHours) * 3600f >= s_DesiredTimeToSleep)
                     {
                         OnCancle();
                     }

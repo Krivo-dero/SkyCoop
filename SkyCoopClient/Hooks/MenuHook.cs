@@ -21,6 +21,10 @@ namespace SkyCoop
         public static string s_ExperienceModeToHost = "Stalker";
         public static string s_GameModeModeToHost = "Sandbox";
         public static string s_ServerNameToHost = "Nameless";
+        internal static string s_WorldSaveLabel = "";
+        private static bool ShouldLabelSave => !string.IsNullOrEmpty(s_WorldSaveLabel) &&
+            (ModMain.Client?.m_IsReady == true || s_SavingFlag != SavingFlag.None);
+
         public static SavingFlag s_SavingFlag = SavingFlag.None;
 
         public enum SandboxMenuOverride
@@ -173,7 +177,13 @@ namespace SkyCoop
 
                 ModMain.Server = new SkyCoopServer.Server(CFG.Load());
                 ModMain.Server.StartServer();
-                Thread.Sleep(15);
+                if (!ModMain.Server.m_IsReady)
+                {
+                    ModMain.Server.Dispose();
+                    ModMain.Server = null;
+                    DoOKMessage("Hosting failed", $"Could not open UDP port {SkyCoopServer.Server.c_DefaultPort}. Check whether another host is running.");
+                    return;
+                }
                 ModMain.Client.ConnectToServer("localhost");
                 SetMenuOverrideMode(SandboxMenuOverride.Multiplayer);
                 //OpenSandbox();
@@ -234,13 +244,8 @@ namespace SkyCoop
                 ModMain.Client.Dispose();
                 ModMain.Client = new Client();
             }
-            if (ModMain.ClientVoice != null && ModMain.ClientVoice.m_IsReady)
-            {
-                ModMain.ClientVoice.m_Instance.DisconnectAll();
-                ModMain.ClientVoice.m_Instance.Stop();
-                ModMain.ClientVoice.Dispose();
-                ModMain.ClientVoice = new ClientVoice();
-            }
+            ModMain.ClientVoice?.Dispose();
+            ModMain.ClientVoice = null;
 
             if (ModMain.IsGameplayScene())
             {
@@ -253,6 +258,8 @@ namespace SkyCoop
             }
             else
             {
+                s_WorldSaveLabel = string.Empty;
+                s_SavingFlag = SavingFlag.None;
                 InterfaceManager.GetPanel<Panel_PauseMenu>().DoQuitGame();
             }
         }
@@ -1075,16 +1082,8 @@ namespace SkyCoop
         {
             public static void Postfix(SaveGameSystem __instance, string name, string sceneSaveName)
             {
-                if (ModMain.IsMultiplayer())
-                {
-                    if(GameManager.m_SceneTransitionData != null)
-                    {
-                        string Seed = GameManager.m_SceneTransitionData.m_GameRandomSeed.ToString();
-                        string ServerName = ModMain.Client.m_Config.m_ServerName;
-                        SkyCoop.Logger.Log($"SaveGame name {name} Seed {Seed} ServerName {ServerName}");
-                        SaveGameSlots.SetUserDefinedSlotName(name, $"{ServerName}_{Seed}");
-                    }
-                }
+                if (ShouldLabelSave)
+                    SaveGameSlots.SetUserDefinedSlotName(name, s_WorldSaveLabel);
             }
         }
 
@@ -1098,6 +1097,7 @@ namespace SkyCoop
                     case SavingFlag.None:
                         break;
                     case SavingFlag.ToMenu:
+                        s_WorldSaveLabel = string.Empty;
                         s_SavingFlag = SavingFlag.None;
                         RemovePleaseWait();
                         InterfaceManager.GetPanel<Panel_PauseMenu>().DoQuitGame();
@@ -1118,11 +1118,8 @@ namespace SkyCoop
         {
             private static void Postfix(SlotData __0)
             {
-                if (__0 == null || !ModMain.IsMultiplayer() || GameManager.m_SceneTransitionData == null)
-                    return;
-                var config = ModMain.Client?.m_Config;
-                if (config != null)
-                    SaveGameSlots.SetSlotDisplayName(__0.m_InternalName, $"{config.m_ServerName}_{GameManager.m_SceneTransitionData.m_GameRandomSeed}");
+                if (__0 != null && ShouldLabelSave)
+                    SaveGameSlots.SetSlotDisplayName(__0.m_InternalName, s_WorldSaveLabel);
             }
         }
 

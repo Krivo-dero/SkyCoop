@@ -15,7 +15,8 @@ namespace SkyCoopClient
         public NetPacketProcessor m_PacketProcessor = new NetPacketProcessor();
         public EventBasedNetListener m_Listener;
         public NetManager m_Instance;
-        public bool m_IsReady = false;
+        public volatile bool m_IsReady = false;
+        private volatile bool m_TransmitEnabled;
         public NetPeer m_HostEndPoint;
 
         public VoiceChatInterface VoiceInterface = new VoiceChatInterface(stereo: false, enableNoiseSuppression: Settings.m_Options.m_NoiseSuppression);
@@ -75,14 +76,12 @@ namespace SkyCoopClient
             m_AnnouncerBuffer = new CircularAudioBuffer<float>(BufferSamples, RecommendedChunkAmount.Unity);
 
             CreateAnnoncerAudioSource();
-            StartRecording();
 
 
             m_Listener.NetworkErrorEvent += (fromPeer, error) =>
             {
                 SkyCoop.Logger.Log(ConsoleColor.Red, "Voice Connection failed: " + error);
-                m_IsReady = false;
-                m_Instance.Stop();
+                Dispose();
             };
             m_Listener.NetworkLatencyUpdateEvent += (peer, ping) =>
             {
@@ -144,8 +143,7 @@ namespace SkyCoopClient
                                 break;
                         }
                     }
-                    m_IsReady = false;
-                    m_Instance.Stop();
+                    Dispose();
                 }
             };
 
@@ -272,7 +270,16 @@ namespace SkyCoopClient
         public void Welcome(NetDataReader dataReader)
         {
             SkyCoop.Logger.Log(ConsoleColor.Cyan, dataReader.GetString());
+            if (m_IsReady) return;
             m_IsReady = true;
+            try
+            {
+                StartRecording();
+            }
+            catch (Exception ex)
+            {
+                SkyCoop.Logger.Log(ConsoleColor.Yellow, $"Microphone unavailable: {ex.Message}");
+            }
         }
 
         public void Verification()
@@ -368,7 +375,7 @@ namespace SkyCoopClient
                 {
                     return;
                 }      
-                if(Settings.m_Options.m_PushToTalk && !PushToTalkIsHeld())
+                if (!m_TransmitEnabled)
                 {
                     return;
                 }
@@ -436,6 +443,7 @@ namespace SkyCoopClient
 
         public void Update()
         {
+            m_TransmitEnabled = !Settings.m_Options.m_PushToTalk || PushToTalkIsHeld();
             m_Instance.PollEvents();
 
             if (m_IsReady)
@@ -463,11 +471,12 @@ namespace SkyCoopClient
         {
             m_IsReady = false;
 
-            if (m_Instance != null)
-            {
-                m_Instance.Stop();
-            }
-            GC.Collect();
+            if (MicrophoneRecorder.IsRecording)
+                MicrophoneRecorder.StopRecording();
+            if (m_AnnoncerAudioSource)
+                UnityEngine.Object.Destroy(m_AnnoncerAudioSource.gameObject);
+            m_AnnoncerAudioSource = null;
+            m_Instance?.Stop();
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 
 [assembly: AssemblyTitle(BuildInfo.Name)]
 [assembly: AssemblyCopyright($"Created by {BuildInfo.Author}")]
@@ -10,5 +10,5 @@ internal static class BuildInfo
 {
     internal const string Name = "Sky Co-op Server";
     internal const string Author = "Filigrani & REDcat";
-    internal const string Version = "1.0.0.1";
+    internal const string Version = "1.0.0.2";
 }

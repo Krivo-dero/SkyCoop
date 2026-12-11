@@ -1367,11 +1367,9 @@ namespace SkyCoopServer
                 HandleAnimalSpawnersUpdate(ServerInstance);
             }
 
-            public void SaveToFile(Server ServerInstance)
+            public bool SaveToFile(Server ServerInstance)
             {
-                SaveData Data = Save();
-
-                FilesManager.SaveSceneToFile(Data, ServerInstance);
+                return FilesManager.SaveSceneToFile(Save(), ServerInstance);
             }
 
             public List<Vector3> GetGearSpawnersMarkers()
@@ -1641,7 +1639,7 @@ namespace SkyCoopServer
                             List<AnimalSpawnElementData> Elements = new List<AnimalSpawnElementData>(Inst.m_RandomBase.SpawnRegions);
                             if (NumToSpawn > 0)
                             {
-                                for (int i = 1; i <= NumToSpawn; i++)
+                                for (int i = 0; i < NumToSpawn && Elements.Count > 0; i++)
                                 {
                                     float TotalWeight = 0;
 
@@ -1649,6 +1647,7 @@ namespace SkyCoopServer
                                     {
                                         TotalWeight += Element.SpawnWeight;
                                     }
+                                    if (TotalWeight <= 0) break;
                                     float RandomValue = (float)RNG.NextDouble() * TotalWeight;
                                     float CumulativeWeight = 0;
                                     int IndexToRemove = -1;
@@ -1657,10 +1656,10 @@ namespace SkyCoopServer
                                     {
                                         AnimalSpawnElementData Element = Elements[i2];
                                         CumulativeWeight += Element.SpawnWeight;
-                                        if (RandomValue <= CumulativeWeight)
+                                        if (RandomValue < CumulativeWeight)
                                         {
                                             IndexToRemove = i2;
-                                            Inst.m_Active = true;
+                                            m_AnimalSpawners[Element.Spawn.GUID].m_Active = true;
                                             break;
                                         }
                                     }
@@ -1678,6 +1677,9 @@ namespace SkyCoopServer
                                     InstOther.m_Active = false;
                                 }
                             }
+                            foreach (AnimalSpawnElementData element in Inst.m_RandomBase.SpawnRegions)
+                                m_AnimalSpawners[element.Spawn.GUID].m_LastStateChangeTime =
+                                    Math.Max(float.Epsilon, ServerInstance.m_Timeline.m_ElapsedInGameHours);
                             AlreadyRolledThisBase.Add(Inst.m_RandomBase.GUID, true);
                         }
                     }
@@ -4614,11 +4616,8 @@ namespace SkyCoopServer
             // Хз кому я это пишу, вдруг кто-то будет потом популяцию редактировать
             public bool CanDespawn(float CurrentTime)
             {
-                if (EverEncounted() || (!m_IsBleeding && CurrentTime-m_LastUpdated > 5))
-                {
-                    return true;
-                }
-                return false;
+                return !m_Active && m_Owner < 0 && !m_IsBeingHeld && !m_IsBleeding
+                    && (!EverEncounted() || CurrentTime - m_LastUpdated > 5);
             }
 
             public void Moved(Vector3 Position, Vector3 Velocity)

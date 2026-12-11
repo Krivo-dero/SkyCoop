@@ -24,6 +24,7 @@ namespace SkyCoop
         public static void ApplyConfig(DataStr.ServerConfig CFG)
         {
             ModMain.Client.m_Config = CFG;
+            MenuHook.s_WorldSaveLabel = $"{CFG.m_ServerName}_{CFG.m_Seed}";
             Logger.Log(ConsoleColor.Cyan, "Server config");
             Logger.Log(ConsoleColor.Cyan, "ServerName: " + CFG.m_ServerName);
             Logger.Log(ConsoleColor.Cyan, "PlayersMax: " + CFG.m_MaxPlayers);
@@ -67,7 +68,7 @@ namespace SkyCoop
 
             if (CFG.m_VoicePort != 0)
             {
-                Task.Run(() => { ModMain.Client.ConnectToServerVoice(CFG.m_VoicePort); });
+                ModMain.Client.ConnectToServerVoice(CFG.m_VoicePort);
             }
 
             //GameObject SoundPlayerPrefab = AssetManager.GetAssetFromBundle<GameObject>("JoinServer");

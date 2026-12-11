@@ -1027,27 +1027,25 @@ namespace SkyCoop
 
             void Update()
             {
-                if (IsThrown() && !m_SendThrown)
+                if (!m_Rigidbody || ModMain.Client?.m_IsReady != true) return;
+                GearItem gear = GetComponent<GearItem>();
+                if (!gear || gear.m_InPlayerInventory) return;
+                bool remote = GetComponent<OtherPlayerBullet>() != null;
+
+                if (!remote && IsThrown() && !m_SendThrown)
                 {
                     m_SendThrown = true;
-                    GearItem Gi = gameObject.GetComponent<GearItem>();
-                    if (Gi)
-                    {
-                        Gi.enabled = false;
-                    }
-                    ClientSend.SendProjectileThrow(transform.position, transform.rotation, gameObject.name, m_Rigidbody.velocity, m_Rigidbody.angularVelocity, 0);
+                    gear.enabled = false;
+                    ClientSend.SendProjectileThrow(transform.position, transform.rotation, gameObject.name,
+                        m_Rigidbody.velocity, m_Rigidbody.angularVelocity, gear.GetNormalizedCondition());
                 }
-                if (m_Rigidbody && (m_Rigidbody.isKinematic || m_Rigidbody.velocity.magnitude < 0.09f))
-                {
-                    if (m_SendThrown && GetComponent<OtherPlayerBullet>() == null)
-                    {
-                        if (ModMain.Client != null && ModMain.Client.m_Rules.m_CanDropItems)
-                        {
-                            GearsSync.SendDropItem(GetComponent<GearItem>(), 0, 0, true);
-                        }
-                    }
+
+                if (!m_Rigidbody.isKinematic && m_Rigidbody.velocity.magnitude >= 0.09f) return;
+                enabled = false;
+                if (remote || !ModMain.Client.m_Rules.m_CanDropItems)
                     UnityEngine.Object.Destroy(gameObject);
-                }
+                else
+                    GearsSync.SendDropItem(gear, 0, 0, true);
             }
         }
         public class NoiseMakerThrowHook : MonoBehaviour

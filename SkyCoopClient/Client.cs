@@ -187,7 +187,7 @@ namespace SkyCoop
                             Message = "Wasn't able to connect to the server.";
                             break;
                         case DisconnectReason.Timeout:
-                            Message = "Disconnected doe timeout.";
+                            Message = "The connection to the host timed out.";
                             break;
                         case DisconnectReason.HostUnreachable:
                             Message = "Server is unreachable.";
@@ -201,6 +201,7 @@ namespace SkyCoop
                             Message = "Disconnected by my request.";
                             break;
                         case DisconnectReason.ConnectionRejected:
+                            Message = "The host rejected the connection. Check the server capacity and that both players use the same build.";
                             break;
                         case DisconnectReason.InvalidProtocol:
                             Message = "Invalid connection protocol.";
@@ -224,13 +225,8 @@ namespace SkyCoop
                 m_IsReady = false;
                 PlayersManager.DestoryPlayers();
                 m_Instance.Stop();
-                if (ModMain.ClientVoice != null && ModMain.ClientVoice.m_IsReady)
-                {
-                    ModMain.ClientVoice.m_Instance.DisconnectAll();
-                    ModMain.ClientVoice.m_Instance.Stop();
-                    ModMain.ClientVoice.Dispose();
-                    ModMain.ClientVoice = new ClientVoice();
-                }
+                ModMain.ClientVoice?.Dispose();
+                ModMain.ClientVoice = null;
                 Dispose();
                 ModMain.Client = new Client();
                 MenuHook.RemovePleaseWait();
@@ -309,23 +305,10 @@ namespace SkyCoop
 
         public void ConnectToServer(string address)
         {
-            int Port = m_ConnectPort;
-            string IP = "127.0.0.1";
-
-            if (!string.IsNullOrEmpty(address))
+            if (!ServerAddress.TryParse(address, m_ConnectPort, out string IP, out int Port))
             {
-                if (address.Contains(":"))
-                {
-                    char seperator = Convert.ToChar(":");
-
-                    string[] sliced = address.Split(seperator);
-                    IP = sliced[0];
-                    Port = int.Parse(sliced[1]);
-                } else
-                {
-                    IP = address;
-                    Port = m_ConnectPort;
-                }
+                MenuHook.DoOKMessage("Invalid server address", "Enter a host name or IP address, optionally followed by a port from 1 to 65535.");
+                return;
             }
             ConnectToServer(IP, Port);
         }
@@ -335,8 +318,18 @@ namespace SkyCoop
             MenuHook.DoPleaseWait("Connecting...", "Trying to connect to "+ip+":"+port);
             Logger.Log($"Trying to connect to {ip}:{port} with key: {key}");
             Logger.Log("m_Instance.DisconnectTimeout "+ m_Instance.DisconnectTimeout);
-            m_Instance.Start();
+            if (!m_Instance.IsRunning && !m_Instance.Start())
+            {
+                MenuHook.RemovePleaseWait();
+                MenuHook.DoOKMessage("Connection failed", "Could not open a local UDP socket.");
+                return;
+            }
             m_MyEndPoint = m_Instance.Connect(ip, port, key);
+            if (m_MyEndPoint == null)
+            {
+                MenuHook.RemovePleaseWait();
+                MenuHook.DoOKMessage("Connection failed", $"Could not connect to {ip}:{port}. Check the address and try again.");
+            }
         }
 
         public void ConnectToServerVoice(int port)

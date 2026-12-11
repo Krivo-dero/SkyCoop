@@ -102,7 +102,7 @@ namespace SkyCoop
         }
         public static string GetPlayerName(int Index)
         {
-            if(Index < 0 || Index > s_Players.Count)
+            if(Index < 0 || Index >= s_Players.Count)
             {
                 return "";
             }
@@ -184,7 +184,7 @@ namespace SkyCoop
             Panel_Inventory_Examine Panel_Inventory_Examine = InterfaceManager.GetPanel<Panel_Inventory_Examine>();
             if (Panel_Inventory_Examine)
             {
-                if(Panel_Inventory_Examine.m_ActionInProgressWindow.activeSelf && !Panel_Inventory_Examine.IsReading())
+                if(Panel_Inventory_Examine.m_ActionInProgressWindow.activeInHierarchy)
                 {
                     return true;
                 }
@@ -423,7 +423,7 @@ namespace SkyCoop
                             bool HasDebuffs = GameManager.GetConditionComponent().HasAffliction();
                             bool KnockedDown = GameManager.GetBrokenBody().HasAffliction;
 
-                            if (Change > 1 || Change < 1 || HasDebuffs != m_LocalPlayerData.m_HasDebuffs || KnockedDown != m_LocalPlayerData.m_KnockedDown)
+                            if (Math.Abs(Change) >= 1 || HasDebuffs != m_LocalPlayerData.m_HasDebuffs || KnockedDown != m_LocalPlayerData.m_KnockedDown)
                             {
                                 m_LocalPlayerData.m_Health = CurrentHealth;
                                 m_LocalPlayerData.m_HasDebuffs = HasDebuffs;

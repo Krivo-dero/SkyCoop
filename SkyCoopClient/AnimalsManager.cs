@@ -100,7 +100,7 @@ namespace SkyCoopClient
                     Ai.m_ElapsedBleedingOutMinutes = BleedingMinutes;
                 }
             }
-            return null;
+            return Obj;
         }
 
         public static GameObject SpawnCorpse(string PrefabName, string GUID, Vector3 Position, Quaternion Rotation, bool PlaySound = false)
@@ -444,16 +444,7 @@ namespace SkyCoopClient
                 if (!ModMain.IsMultiplayer()) { return true; }
 
                 Comps.BaseAiHook Hook = __instance.gameObject.GetComponent<Comps.BaseAiHook>();
-                if (Hook && Hook.m_IsActor)
-                {
-                    return false;
-                }
-                else
-                {
-                    //TODO: пока что так.
-                    __instance.m_CurrentHP = 0;
-                }
-                return true;
+                return !Hook || !Hook.m_IsActor;
             }
         }
     }

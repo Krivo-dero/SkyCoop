@@ -427,11 +427,25 @@ namespace SkyCoopServer
             NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals
         };
 
-        public static void SaveSceneToFile(SceneData.SaveData SaveData, Server ServerInstance)
+        private static void WriteSaveFile(string path, string json)
         {
-            string JSON = JsonSerializer.Serialize<SceneData.SaveData>(SaveData, SceneJsonOptions);
+            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
+                File.WriteAllText(temporary, json);
+                File.Move(temporary, path, overwrite: true);
+            }
+            finally
+            {
+                File.Delete(temporary);
+            }
+        }
+
+        public static bool SaveSceneToFile(SceneData.SaveData SaveData, Server ServerInstance)
+        {
+            try
+            {
+                string JSON = JsonSerializer.Serialize(SaveData, SceneJsonOptions);
                 string SeedName = ServerInstance.m_Config.m_Seed.ToString();
 
                 if (!Directory.Exists($"{s_SaveDirectory}/{SeedName}"))
@@ -443,12 +457,13 @@ namespace SkyCoopServer
                     Directory.CreateDirectory($"{s_SaveDirectory}/{SeedName}/Scenes");
                 }
                 
-                File.WriteAllText($"{s_SaveDirectory}/{SeedName}/Scenes/{SaveData.SceneName}", JSON);
-                return;
+                WriteSaveFile($"{s_SaveDirectory}/{SeedName}/Scenes/{SaveData.SceneName}", JSON);
+                return true;
             }
             catch (Exception e)
             {
                 Logger.Log($"[FilesManager] Failed to save scene {SaveData.SceneName}: {e.Message}");
+                return false;
             }
         }
 
@@ -498,7 +513,7 @@ namespace SkyCoopServer
                     Directory.CreateDirectory($"{s_SaveDirectory}/{SeedName}");
                 }
 
-                File.WriteAllText($"{s_SaveDirectory}/{SeedName}/ServerData", JSON);
+                WriteSaveFile($"{s_SaveDirectory}/{SeedName}/ServerData", JSON);
                 return;
             }
             catch (Exception e)

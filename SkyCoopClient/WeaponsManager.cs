@@ -373,7 +373,7 @@ namespace SkyCoopClient
 
                 GearItem gi = Obj.GetComponent<GearItem>();
 
-                if (gi && gi.m_NoiseMakerItem || gi.m_StoneItem || gi.m_TorchItem || gi.m_FlareItem)
+                if (gi && (gi.m_NoiseMakerItem || gi.m_StoneItem || gi.m_TorchItem || gi.m_FlareItem))
                 {
                     float throwForce = GameManager.m_PlayerManager.m_ThrowForce;
                     float num = GameManager.m_PlayerManager.m_ThrowTorque;
@@ -696,6 +696,7 @@ namespace SkyCoopClient
         {
             public static void Postfix(PlayerManager __instance, GameObject go, GameObject __result)
             {
+                if (!ModMain.IsMultiplayer()) return;
                 if (__result != null)
                 {
                     GearItem Gi = __result.GetComponent<GearItem>();

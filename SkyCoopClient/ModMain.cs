@@ -318,13 +318,21 @@ namespace SkyCoop
             GameModeConfig SelectedMode = null;
 
             Il2CppSystem.Collections.Generic.IList<GameModeConfig> GameMods = EMM.GetAvailableGameModes();
-            for (int i = 0; GameMods[i] != null; i++)
+            int count = GameMods.Cast<Il2CppSystem.Collections.Generic.ICollection<GameModeConfig>>().Count;
+            for (int i = 0; i < count; i++)
             {
-                if (ExperienceMode == GameMods[i].name)
+                if (GameMods[i] && ExperienceMode == GameMods[i].name)
                 {
                     SelectedMode = GameMods[i];
                     break;
                 }
+            }
+            if (!SelectedMode)
+            {
+                Logger.Log($"Unavailable experience mode: {ExperienceMode}");
+                MenuHook.RemovePleaseWait();
+                MenuHook.DoOKMessage("Cannot load this world", $"This game installation does not provide the experience mode '{ExperienceMode}'.");
+                return;
             }
             EMM.SetGameModeConfig(SelectedMode);
             MenuHook.s_LastMultiplayerWorldSeed = Seed;

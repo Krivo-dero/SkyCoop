@@ -504,20 +504,19 @@ namespace SkyCoop
         [HarmonyLib.HarmonyPatch(typeof(Panel_Inventory_Examine), "UpdateActionProgressBar")]
         private static class Panel_Inventory_Examine_UpdateActionProgressBar
         {
-            private static void Postfix(Panel_Inventory_Examine __instance)
+            private static void Prefix(Panel_Inventory_Examine __instance)
             {
-                if (!ModMain.IsMultiplayer()) { return; }
+                if (!ModMain.IsMultiplayer() || !__instance.IsReading()) return;
 
-                if (__instance.IsReading())
+                float seconds = __instance.m_HoursToRead * 5f;
+                if (SleepHook.s_LastEveryoneIsSleeping)
+                    seconds /= DataStr.c_SpeedUpTimeScale;
+
+                float previous = __instance.m_ProgressBarTimeSeconds;
+                if (previous > 0 && seconds > 0 && previous != seconds)
                 {
-                    float RealTimeSeconds = (__instance.m_HoursToRead * 60) / 12;
-
-                    //if (SleepHook.s_LastEveryoneIsSleeping)
-                    //{
-                    //    RealTimeSeconds = RealTimeSeconds / (float)DataStr.c_SpeedUpTimeScale;
-                    //}
-
-                    __instance.m_ProgressBarTimeSeconds = RealTimeSeconds;
+                    __instance.m_ElapsedProgressBarSeconds *= seconds / previous;
+                    __instance.m_ProgressBarTimeSeconds = seconds;
                 }
             }
         }

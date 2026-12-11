@@ -1704,6 +1704,7 @@ namespace SkyCoopClient
                 {
                     if(ModMain.Client != null && ModMain.Client.m_IsReady)
                     {
+                        if (__instance.m_State != FlareState.Burning) return true;
                         float MinutesLeft = 0;
 
                         if(ModMain.Client.m_LastServerTime < Dropped.m_FinishProcessAt)
@@ -1728,6 +1729,7 @@ namespace SkyCoopClient
                 {
                     if (ModMain.Client != null && ModMain.Client.m_IsReady)
                     {
+                        if (__instance.m_State != TorchState.Burning) return false;
                         float MinutesLeft = 0;
 
                         if (ModMain.Client.m_LastServerTime < Dropped.m_FinishProcessAt)
@@ -1794,7 +1796,7 @@ namespace SkyCoopClient
                 if (Dropped)
                 {
                     __instance.m_State = state;
-                    if (__instance.m_State == TorchState.Fresh)
+                    if (state == TorchState.Fresh || state == TorchState.Burning)
                     {
                         __instance.m_TorchMeshGameObject.SetActive(true);
                         __instance.m_TorchBurntMeshGameObject.SetActive(false);
