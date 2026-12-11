@@ -629,7 +629,7 @@ namespace SkyCoopServer
             writer.Put((int)Packet.Type.ClientClothing);
             writer.Put(Data);
             writer.Put(FromID);
-            Client.Send(writer, DeliveryMethod.Unreliable);
+            Client.Send(writer, DeliveryMethod.ReliableOrdered);
         }
 
         public static void SendClientStatus(int PlayerID, int Status, Server ServerInstance)

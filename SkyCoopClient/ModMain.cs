@@ -156,6 +156,8 @@ namespace SkyCoop
             if (Client != null && Client.m_Instance != null)
             {
                 Client.m_Instance.PollEvents();
+                if (ClientVoice?.m_Instance?.IsRunning == true)
+                    ClientVoice.Update();
 
                 if(Client.m_IsReady)
                 {

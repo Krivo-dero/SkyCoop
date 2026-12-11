@@ -293,6 +293,7 @@ namespace SkyCoopServer
             if (m_Instance != null && m_IsReady)
             {
                 m_Instance.PollEvents();
+                m_VoiceServer?.Update();
             }
             if(DateTime.UtcNow >= s_NextSecondCall)
             {
@@ -730,7 +731,7 @@ namespace SkyCoopServer
 
             if(m_Config.m_VoicePort != 0)
             {
-                Task.Run(StartServerVoice);
+                StartServerVoice();
             }
         }
 

@@ -172,13 +172,6 @@ namespace SkyCoopClient
                 dataReader.Recycle();
             };
 
-            Task.Run(() =>
-            {
-                while (ModMain.Client.m_IsReady) 
-                {
-                    Update();
-                }
-            });
         }
 
         public void Connect(IPAddress Ip, int Port)

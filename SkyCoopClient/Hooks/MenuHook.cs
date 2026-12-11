@@ -528,7 +528,8 @@ namespace SkyCoop
             {
                 return;
             }
-            Con.OnCancel();
+            for (int remaining = Con.m_ConfirmationRequests.Count; remaining > 0; remaining--)
+                Con.CancelConfirmation(Panel_Confirmation.ConfirmationType.Waiting);
         }
 
         public static void DoOKMessage(string title, string txt)
@@ -1112,9 +1113,24 @@ namespace SkyCoop
             }
         }
 
+        [HarmonyLib.HarmonyPatch(typeof(SaveGameSystem), "SaveInfoData", new Type[] { typeof(SlotData) })]
+        private static class StageMultiplayerSlotName
+        {
+            private static void Postfix(SlotData __0)
+            {
+                if (__0 == null || !ModMain.IsMultiplayer() || GameManager.m_SceneTransitionData == null)
+                    return;
+                var config = ModMain.Client?.m_Config;
+                if (config != null)
+                    SaveGameSlots.SetSlotDisplayName(__0.m_InternalName, $"{config.m_ServerName}_{GameManager.m_SceneTransitionData.m_GameRandomSeed}");
+            }
+        }
+
         public static int FindSaveForSeed(int Seed)
         {
             SkyCoop.Logger.Log($"Looking for save with seed {Seed}");
+            SaveGameSlotHelper.RefreshSaveSlots(SaveSlotType.SANDBOX, true);
+            string label = $"{ModMain.Client.m_Config.m_ServerName}_{Seed}";
             int numSaveSlots = SaveGameSlotHelper.GetNumSaveSlots(SaveSlotType.SANDBOX);
 
             for (int i = 0; i < numSaveSlots; i++)
@@ -1122,7 +1138,7 @@ namespace SkyCoop
                 SaveSlotInfo saveSlotInfo = SaveGameSlotHelper.GetSaveSlotInfo(SaveSlotType.SANDBOX, i);
                 if(saveSlotInfo != null)
                 {
-                    if(saveSlotInfo.m_UserDefinedName.EndsWith(Seed.ToString()))
+                    if(string.Equals(saveSlotInfo.m_UserDefinedName, label, StringComparison.OrdinalIgnoreCase))
                     {
                         return i;
                     }

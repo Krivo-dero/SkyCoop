@@ -188,12 +188,6 @@ namespace SkyCoopServer
             Logger.Log($"[ServerVoice] Voice server is started port={port}");
             m_NetworkHelper = new NetworkHelper(port, "SkyCoopServerVoice");
 
-            Task.Run(() => {
-                while (m_GameServer.m_IsReady) 
-                { 
-                    Update(); 
-                } 
-            });
         }
 
         public void Dispose()

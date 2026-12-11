@@ -421,11 +421,15 @@ namespace SkyCoopServer
             return JsonSerializer.Deserialize<ScenesAnimalSpawns>(JSON, options);
         }
 
+        private static readonly JsonSerializerOptions SceneJsonOptions = new()
+        {
+            WriteIndented = true,
+            NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals
+        };
+
         public static void SaveSceneToFile(SceneData.SaveData SaveData, Server ServerInstance)
         {
-            JsonSerializerOptions Options = new JsonSerializerOptions();
-            Options.WriteIndented = true;
-            string JSON = JsonSerializer.Serialize<SceneData.SaveData>(SaveData, Options);
+            string JSON = JsonSerializer.Serialize<SceneData.SaveData>(SaveData, SceneJsonOptions);
             try
             {
                 string SeedName = ServerInstance.m_Config.m_Seed.ToString();
@@ -477,7 +481,7 @@ namespace SkyCoopServer
                 Logger.Log($"[FilesManager] File {Path} is empty");
                 return null;
             }
-            return JsonSerializer.Deserialize<SceneData.SaveData>(JSON);
+            return JsonSerializer.Deserialize<SceneData.SaveData>(JSON, SceneJsonOptions);
         }
 
         public static void SaveServerToFile(Server.SaveData SaveData, Server ServerInstance)
