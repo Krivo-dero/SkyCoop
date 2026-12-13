@@ -83,7 +83,11 @@ internal static class Program
                 // Ask the desktop shell to open the restart monitor outside that tree.
                 File.WriteAllText(Path.Combine(change.Backup,"pending"),latest.Version);
                 dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application",true)!)!;
-                shell.ShellExecute(Environment.ProcessPath!, $"restart {latest.Version} {Path.GetFileName(change.Backup)}",here.FullName,"open",0);
+                // Shell.Application alone can run in-process. Use the actual desktop's shell view.
+                object location=0, rootLocation=0;
+                int hwnd=0;
+                dynamic desktop=shell.Windows().FindWindowSW(ref location,ref rootLocation,8,out hwnd,1);
+                desktop.Document.Application.ShellExecute(Environment.ProcessPath!, $"restart {latest.Version} {Path.GetFileName(change.Backup)}",here.FullName,"open",0);
                 for(int i=0;i<100;i++){
                     if(File.Exists(Path.Combine(change.Backup,"monitor"))) return 0;
                     await Task.Delay(100);
