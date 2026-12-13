@@ -3,6 +3,7 @@ using LiteNetLib;
 using LiteNetLib.Utils;
 using SkyCoopClient;
 using SkyCoopServer;
+using System.Text.Unicode;
 
 namespace SkyCoop
 {
@@ -132,6 +133,10 @@ namespace SkyCoop
         public float m_LastServerTime = 0;
 
         public bool m_IsReady = false;
+        internal bool EnteredSandbox;
+        internal bool Joining => !m_IsReady && m_MyEndPoint != null &&
+            (m_MyEndPoint.ConnectionState == ConnectionState.Outgoing ||
+             m_MyEndPoint.ConnectionState == ConnectionState.Connected);
         public int GetMyId()
         {
             if (m_MyEndPoint == null)
@@ -150,6 +155,7 @@ namespace SkyCoop
 
             m_Listener.NetworkErrorEvent += (fromPeer, error) =>
             {
+                if (ModMain.Client != this) { return; }
                 Logger.Log(ConsoleColor.Red, "Connection failed: " + error);
                 MenuHook.RemovePleaseWait();
                 MenuHook.DoOKMessage("Connection failed", error.ToString());
@@ -164,6 +170,7 @@ namespace SkyCoop
 
             m_Listener.PeerDisconnectedEvent += (peer, message) =>
             {
+                if (ModMain.Client != this) { return; }
                 Logger.Log(ConsoleColor.Red, "Disconnected: " + message.Reason);
 
                 string Message = "Unknown reason";
@@ -172,7 +179,7 @@ namespace SkyCoop
                 {
                     if(message.AdditionalData.RawData.Length > 0)
                     {
-                        Message = message.AdditionalData.GetString();
+                        Message = System.Text.Encoding.UTF8.GetString(message.AdditionalData.RawData);
                     }
                     else
                     {
@@ -222,6 +229,7 @@ namespace SkyCoop
                             break;
                     }
                 }
+                Logger.Log(ConsoleColor.Red, $"Disconnect reason: {message}");
                 m_IsReady = false;
                 PlayersManager.DestoryPlayers();
                 m_Instance.Stop();
@@ -239,6 +247,7 @@ namespace SkyCoop
 
             m_Listener.NetworkReceiveEvent += (fromPeer, dataReader, channel, deliveryMethod) =>
             {
+                if (ModMain.Client != this) { dataReader.Recycle(); return; }
                 m_HostEndPoint = fromPeer;
                 int PacketID = dataReader.GetInt();
                 //SkyCoop.Logger.Log(ConsoleColor.Cyan, "PacketID " + PacketID);
@@ -305,30 +314,37 @@ namespace SkyCoop
 
         public void ConnectToServer(string address)
         {
-            if (!ServerAddress.TryParse(address, m_ConnectPort, out string IP, out int Port))
+            if (!ServerAddress.TryParse(address, m_ConnectPort, out string host, out int port))
             {
-                MenuHook.DoOKMessage("Invalid server address", "Enter a host name or IP address, optionally followed by a port from 1 to 65535.");
+                MenuHook.RemovePleaseWait();
+                MenuHook.DoOKMessage("Invalid server address", "Use a host or host:port. Use [IPv6]:port for IPv6 with a port.");
                 return;
             }
-            ConnectToServer(IP, Port);
+            ConnectToServer(host, port);
         }
 
         public void ConnectToServer(string ip, int port, string key = Packet.c_Key)
         {
-            MenuHook.DoPleaseWait("Connecting...", "Trying to connect to "+ip+":"+port);
-            Logger.Log($"Trying to connect to {ip}:{port} with key: {key}");
-            Logger.Log("m_Instance.DisconnectTimeout "+ m_Instance.DisconnectTimeout);
+            // A second click must not start another join or tear down an active one.
+            if (m_IsReady || Joining)
+                return;
+
             if (!m_Instance.IsRunning && !m_Instance.Start())
             {
                 MenuHook.RemovePleaseWait();
-                MenuHook.DoOKMessage("Connection failed", "Could not open a local UDP socket.");
+                MenuHook.DoOKMessage("Connection failed", "Couldn't start the local network client. Try joining again.");
                 return;
             }
+
+            MenuHook.ClearSessionFlags();
+            m_HostEndPoint = null;
+            MenuHook.DoPleaseWait("Connecting...", "Trying to connect to " + ip + ":" + port);
+            Logger.Log($"Trying to connect to {ip}:{port}");
             m_MyEndPoint = m_Instance.Connect(ip, port, key);
             if (m_MyEndPoint == null)
             {
                 MenuHook.RemovePleaseWait();
-                MenuHook.DoOKMessage("Connection failed", $"Could not connect to {ip}:{port}. Check the address and try again.");
+                MenuHook.DoOKMessage("Connection failed", "Couldn't start the connection. Check the server address and try again.");
             }
         }
 

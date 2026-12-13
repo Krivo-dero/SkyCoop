@@ -152,6 +152,18 @@ namespace SkyCoopServer
             ServerSend.SendTime(m_ServerInstance, m_TODTimeNormalized, m_ElapsedInGameHours, EveryoneIsSleep, PlayersSleep, PlayersExist);
         }
 
+        public static bool UsePersonalSleep(DataStr.ServerConfig config, DataStr.GameRules rules)
+        {
+            return config != null && rules != null && config.m_GameMode == "Sandbox"
+                && rules.m_CanUseBeds && !rules.m_AsyncTimeline
+                && Environment.GetEnvironmentVariable("SKYCOOP_PERSONAL_SLEEP") != "0";
+        }
+
+        public static bool GroupTimeAllowed(bool personal, int alive, int ready, bool anySleeping)
+        {
+            return alive > 0 && ready == alive && !(personal && anySleeping);
+        }
+
         public bool EveryoneIsSleeping(out int PlayersExist, out int PlayersSleep)
         {
             PlayersExist = 0;
@@ -164,6 +176,7 @@ namespace SkyCoopServer
             
             if (m_ServerInstance != null)
             {
+                bool anySleeping = false;
                 List<NetPeer> peers = new List<NetPeer>();
                 m_ServerInstance.m_Instance.GetConnectedPeers(peers);
                 foreach (NetPeer Peer in peers.ToArray())
@@ -176,6 +189,7 @@ namespace SkyCoopServer
                             if(Player.m_GamePlayState == DataStr.PlayerData.GamePlayState.Alive)
                             {
                                 PlayersExist++;
+                                anySleeping |= Player.m_VisualData.m_LastAction == 7;
                                 if(Player.m_VisualData.m_LastAction == 7 || Player.m_IsWorking) // 7 - Sleeping
                                 //if (Player.m_VisualData.m_LastAction == 7) // 7 - Sleeping
                                 {
@@ -191,7 +205,8 @@ namespace SkyCoopServer
                     return false;
                 }
 
-                return PlayersSleep == PlayersExist;
+                return GroupTimeAllowed(UsePersonalSleep(m_ServerInstance.m_Config, m_ServerInstance.m_Rules),
+                    PlayersExist, PlayersSleep, anySleeping);
             }
             return false;
         }

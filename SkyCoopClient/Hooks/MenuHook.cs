@@ -231,23 +231,41 @@ namespace SkyCoop
             OnDisconnectConfirmed(SavingFlag.ToMenu);
         }
 
-        public static void OnDisconnectConfirmed(SavingFlag Flag)
+        internal static void ClearSessionFlags()
         {
-            s_SavingFlag = Flag;
-            ModMain.s_MapEditor = false;
-            DebugGUI.s_Open = false;
-            PlayersManager.DestoryPlayers();
-            if (ModMain.Client != null && ModMain.Client.m_IsReady)
-            {
-                ModMain.Client.m_Instance.DisconnectAll();
-                ModMain.Client.m_Instance.Stop();
-                ModMain.Client.Dispose();
-                ModMain.Client = new Client();
-            }
+            s_SavingFlag = SavingFlag.None;
+            s_WorldSaveLabel = string.Empty;
+            SleepHook.PersonalSleepSupported = false;
+        }
+
+        private static void CloseSession()
+        {
+            var old = ModMain.Client;
+            // Detach first so callbacks from the outgoing peer cannot reset a fresh join.
+            ModMain.Client = new Client();
+            old?.Dispose();
             ModMain.ClientVoice?.Dispose();
             ModMain.ClientVoice = null;
+            PlayersManager.DestoryPlayers();
+        }
 
-            if (ModMain.IsGameplayScene())
+        internal static void LeaveReturnedSession()
+        {
+            var client = ModMain.Client;
+            if (client?.EnteredSandbox != true || ModMain.Server?.m_IsReady == true) return;
+            ClearSessionFlags();
+            CloseSession();
+            RemovePleaseWait();
+        }
+
+        public static void OnDisconnectConfirmed(SavingFlag Flag)
+        {
+            bool save = ModMain.IsGameplayScene();
+            s_SavingFlag = save ? Flag : SavingFlag.None;
+            ModMain.s_MapEditor = false;
+            DebugGUI.s_Open = false;
+            CloseSession();
+            if (save)
             {
                 if (Flag != SavingFlag.Quit)
                 {
@@ -308,6 +326,8 @@ namespace SkyCoop
         public static void OnJoinPressed()
         {
             GameAudioManager.PlayGUIButtonClick();
+            if (!ModMain.IsGameplayScene()) LeaveReturnedSession();
+            if (ModMain.Client?.Joining == true) return;
             if (ModMain.Client != null && ModMain.Client.m_IsReady)
             {
                 RemovePleaseWait();
@@ -444,7 +464,7 @@ namespace SkyCoop
                     }
                     else
                     {
-                        AddButton(__instance.m_BasicMenu, "GAMEPLAY_Host", "GAMEPLAY_HostDescription", 0, new Action(OnToHostMenu), !Environment.GetCommandLineArgs().Contains("-JoeBiden"));
+                        AddButton(__instance.m_BasicMenu, "GAMEPLAY_Host", "GAMEPLAY_HostDescription", 0, new Action(OnToHostMenu));
                     }
 
                     AddButton(__instance.m_BasicMenu, "GAMEPLAY_Join", "GAMEPLAY_JoinDescription", 1, new Action(OnJoinPressed));

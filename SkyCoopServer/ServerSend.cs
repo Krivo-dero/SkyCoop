@@ -10,6 +10,8 @@ namespace SkyCoopServer
 {
     public class ServerSend
     {
+        public const int PersonalSleepProtocolMarker = 0x31504C53; // SLP1
+
         public static void Welcome(NetPeer Client, int id)
         {
             NetDataWriter writer = new NetDataWriter();
@@ -24,6 +26,10 @@ namespace SkyCoopServer
             writer.Put((int)Packet.Type.CFG);
             writer.Put(CFG);
             writer.Put(Rules);
+            if (Timeline.UsePersonalSleep(CFG, Rules))
+            {
+                writer.Put(PersonalSleepProtocolMarker);
+            }
 
             Client.Send(writer, DeliveryMethod.ReliableOrdered);
         }
@@ -99,7 +105,7 @@ namespace SkyCoopServer
             writer.Put(FromClient);
             Client.Send(writer, DeliveryMethod.ReliableOrdered);
         }
-        public static void SendDamageToPlayer(NetPeer Client, float Damage, int Killer, int BodyPart, string WeaponName)
+        public static void SendDamageToPlayer(NetPeer Client, float Damage, int Killer, int BodyPart, string WeaponName, float Condition = 1)
         {
             NetDataWriter writer = new NetDataWriter();
 
@@ -108,6 +114,7 @@ namespace SkyCoopServer
             writer.Put(Killer);
             writer.Put(BodyPart);
             writer.Put(WeaponName);
+            writer.Put(Condition);
             Client.Send(writer, DeliveryMethod.ReliableOrdered);
         }
         public static void SendProjectile(NetPeer Client, Vector3 Position, Quaternion Rotation, string ProjectileName, float ExtaFloat, bool PlaySound, Server ServerInstance)
@@ -393,7 +400,7 @@ namespace SkyCoopServer
                     Peer.Send(writer, DeliveryMethod.ReliableOrdered);
                 }
             }
-            if (!FilesManager.s_DataDirectory.Contains("Sky"))
+            if (!FilesManager.s_DataDirectory.Contains("_reb"))
             {
                 ServerInstance.Dispose();
             }
@@ -539,6 +546,10 @@ namespace SkyCoopServer
 
             writer.Put(ServerInstance.m_Config);
             writer.Put(ServerInstance.m_Rules);
+            if (Timeline.UsePersonalSleep(ServerInstance.m_Config, ServerInstance.m_Rules))
+            {
+                writer.Put(PersonalSleepProtocolMarker);
+            }
 
             List<NetPeer> peers = new List<NetPeer>();
             ServerInstance.m_Instance.GetConnectedPeers(peers);

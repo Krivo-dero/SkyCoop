@@ -7,5 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="../SkyCoopServer/SkyCoopServer.csproj"/>
     <Compile Include="../SkyCoopClient/ServerAddress.cs" Link="ServerAddress.cs"/>
+    <Compile Include="../SkyCoopClient/Hooks/PersonalSleep.cs" Link="PersonalSleep.cs"/>
   </ItemGroup>
 </Project>

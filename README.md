@@ -1,8 +1,18 @@
+# Sky Co-op Crew 1.0.2 for Steam 2.61
+
+[Download the Windows pack and installation prompt](https://github.com/Krivo-dero/SkyCoop/releases/tag/v1.0.2). This community fork combines Reborn 1.0.1 with the earlier co-op fixes and independent bed recovery. Use the Full ZIP for a clean install or the Update ZIP for the matching 1.0.1 Windows pack. Exit the game and back up your mod files first.
+
+On a compatible Sandbox host, one hour of bed rest takes 15 real seconds. Friends can keep playing at normal speed. Eight safe hours restore up to 80% of the condition missing when rest began. Freezing, starvation and dehydration prevent healing during the affected time. Older hosts retain their group rules.
+
+For a local build, put ModSettings.dll in dependencies/ and run `dotnet build SkyCoopClient -c Release`. Run `dotnet run --project Checks -c Release` on Windows for the regression suite. The Windows pack contains no dedicated service or private dashboard.
+
+## Upstream project
+
 # Game Version Compatibility
 
 | Branch | Game Versions | Status |
 |--------|--------------|--------|
-| [Reborn](https://github.com/Filigrani/SkyCoop/tree/Reborn) | 2.59+ | Playable |
+| [Reborn](https://github.com/Filigrani/SkyCoop/tree/Reborn) | 2.60+ | Playable |
 | [BeforeTFTFT](https://github.com/Filigrani/SkyCoop/tree/BeforeTFTFT) | 2.01 – 2.02 | Legacy Version |
 | [main](https://github.com/Filigrani/SkyCoop/tree/main) | — | Legacy codebase (abandoned) |
 
