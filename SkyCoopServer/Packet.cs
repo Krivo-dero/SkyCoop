@@ -130,6 +130,7 @@ namespace SkyCoopServer
             YouInvitedTooMuch,
         }
 
+        public const int CrewProtocol = 2;
         public const string c_Key = "public2";
 
         public enum TypeVoice

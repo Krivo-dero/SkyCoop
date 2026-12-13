@@ -167,6 +167,7 @@ namespace SkyCoop
 
         public static void OnHostPressed()
         {
+            if (!CrewUpdates.AllowPlay()) return;
             if(ModMain.Server == null || !ModMain.Server.m_IsReady)
             {
                 DataStr.ServerConfigJSON CFG = new DataStr.ServerConfigJSON();
@@ -238,7 +239,7 @@ namespace SkyCoop
             SleepHook.PersonalSleepSupported = false;
         }
 
-        private static void CloseSession()
+        internal static void CloseSession()
         {
             var old = ModMain.Client;
             // Detach first so callbacks from the outgoing peer cannot reset a fresh join.
@@ -325,6 +326,7 @@ namespace SkyCoop
 
         public static void OnJoinPressed()
         {
+            if (!CrewUpdates.AllowPlay()) return;
             GameAudioManager.PlayGUIButtonClick();
             if (!ModMain.IsGameplayScene()) LeaveReturnedSession();
             if (ModMain.Client?.Joining == true) return;
@@ -443,6 +445,7 @@ namespace SkyCoop
 
         public static void OnToHostMenu()
         {
+            if (!CrewUpdates.AllowPlay()) return;
             SetMenuOverrideMode(SandboxMenuOverride.Multiplayer_Host);
             InterfaceManager.TrySetPanelEnabled<Panel_Sandbox>(false);
             InterfaceManager.TrySetPanelEnabled<Panel_Sandbox>(true);
@@ -470,6 +473,7 @@ namespace SkyCoop
                     AddButton(__instance.m_BasicMenu, "GAMEPLAY_Join", "GAMEPLAY_JoinDescription", 1, new Action(OnJoinPressed));
                     //AddButton(__instance.m_BasicMenu, "GAMEPLAY_MapEditor", "GAMEPLAY_MapEditorDescription", 2, new Action(GoToMapEditor));
                     AddButton(__instance.m_BasicMenu, "GAMEPLAY_Options", "GAMEPLAY_OptionsMultiplayerDescription", 2, new Action(OnSettingsPressed));
+                    AddButton(__instance.m_BasicMenu, "Check for Updates", "Check for a new Crew version or review patch notes.", 3, new Action(CrewUpdates.Request));
 
                     __instance.m_BasicMenu.SetBackAction(new Action(OnMuliplayerBackPressed));
                 } else if(s_CurrenetMenuOverride == SandboxMenuOverride.Multiplayer_Host)

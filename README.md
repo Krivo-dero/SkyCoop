@@ -1,6 +1,18 @@
-# Sky Co-op Crew 1.0.2 for Steam 2.61
+# Sky Co-op Crew 1.1.0 for Steam 2.61
 
-[Download the Windows pack and installation prompt](https://github.com/Krivo-dero/SkyCoop/releases/tag/v1.0.2). This community fork combines Reborn 1.0.1 with the earlier co-op fixes and independent bed recovery. Use the Full ZIP for a clean install or the Update ZIP for the matching 1.0.1 Windows pack. Exit the game and back up your mod files first.
+[Get the Windows update or full pack](https://github.com/Krivo-dero/SkyCoop/releases/tag/v1.1.0). Exit the game, back up the two SkyCoop DLLs and extract the ZIP next to tld.exe. Existing Crew 1.0.2 players need the Update ZIP once. Keep both Mods and SkyCoopUpdater. The Full ZIP includes the dependencies for a clean install.
+
+## Updates and patch notes
+
+The main menu checks for a signed GitHub release. Choose Update & Restart to download it or Later to continue. Multiplayer > Check for Updates runs the check again. Patch notes appear once per version and can be reviewed by checking again when current. If GitHub is unavailable, verified game versions remain playable. The first release supports game 2.61 and the public2 network protocol. Older public2 servers that omit a protocol number are treated as protocol 2.
+
+The helper verifies the ECDSA signature and SHA-256, accepts only the two mod DLLs and versioned updater files, backs up the old pair under SkyCoopUpdater/backups, and restarts through Steam. If the new game exits before reaching the menu, the helper restores the previous pair. It never force-closes a running game. Steam, MelonLoader, assets and other dependencies are separate. If a game update prevents the menu or mod loader from starting, manual repair may still be necessary.
+
+## Preparing a release
+
+Update both assembly versions, CrewUpdates.Notes, the updater project version and any supported game or protocol changes. Build SkyCoopClient and CrewUpdater in Release. On the original signing account run CrewUpdater/Package.ps1 -Out with an empty output directory. Run dotnet run --project CrewUpdaterTests -c Release -- followed by the absolute output directory. Upload the generated ZIP, crew.json and crew.json.sig together as assets of the matching vX.Y.Z latest release. Keep private signing material out of the repo. Losing the signing key requires a manually distributed trust update.
+
+## Playing together
 
 On a compatible Sandbox host, one hour of bed rest takes 15 real seconds. Friends can keep playing at normal speed. Eight safe hours restore up to 80% of the condition missing when rest began. Freezing, starvation and dehydration prevent healing during the affected time. Older hosts retain their group rules.
 

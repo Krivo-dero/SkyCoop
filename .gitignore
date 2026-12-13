@@ -101,3 +101,9 @@ crashlytics-build.properties
 /SkyCoopBundles/[Aa]ssets/[Ss]treamingAssets/aa/*
 
 [Nn]ot[Ss]hip/
+/CrewUpdater/bin/
+/CrewUpdater/obj/
+/CrewUpdaterTests/bin/
+/CrewUpdaterTests/obj/
+!/CrewUpdater/CrewUpdater.csproj
+!/CrewUpdaterTests/Tests.csproj

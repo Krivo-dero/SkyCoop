@@ -17,6 +17,7 @@ namespace SkyCoopServer
             NetDataWriter writer = new NetDataWriter();
             writer.Put((int)Packet.Type.Welcome);
             writer.Put(id);
+            writer.Put(Packet.CrewProtocol);
             Client.Send(writer, DeliveryMethod.ReliableOrdered);
         }
 

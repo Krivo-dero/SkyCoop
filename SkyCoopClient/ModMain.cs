@@ -152,6 +152,7 @@ namespace SkyCoop
 
         public override void OnUpdate()
         {
+            CrewUpdates.Tick();
             SetAppBackgroundMode();
 
             if (Client != null && Client.m_Instance != null)

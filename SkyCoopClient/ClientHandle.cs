@@ -14,6 +14,15 @@ namespace SkyCoop
         public static void Welcome(NetDataReader Reader)
         {
             int ID = Reader.GetInt();
+            // The original public2 welcome has only an ID. New hosts also declare the wire version.
+            int protocol = Reader.AvailableBytes >= sizeof(int) ? Reader.GetInt() : 2;
+            if (protocol != Packet.CrewProtocol)
+            {
+                MenuHook.CloseSession();
+                MenuHook.RemovePleaseWait();
+                MenuHook.DoOKMessage("Incompatible server", "The server uses a different protocol. Check for updates in Multiplayer.");
+                return;
+            }
             Logger.Log(ConsoleColor.Cyan, $"Server welcomes me with my ID: {ID}");
             ClientSend.Welcome();
             MenuHook.RemovePleaseWait();
