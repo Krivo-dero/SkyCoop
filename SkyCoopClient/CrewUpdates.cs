@@ -8,7 +8,7 @@ namespace SkyCoop;
 
 internal static class CrewUpdates
 {
-    internal const string Notes = "Check for updates in Multiplayer.\nInstall signed updates and restart through Steam.\nRead patch notes here after each update.";
+    internal const string Notes = "Removed the red Sky Co-op version text from the top of the screen during multiplayer. You can still check your version in the Multiplayer menu.";
     const string Current = BuildInfo.ModVersion;
     static readonly string Root = Path.GetDirectoryName(Environment.ProcessPath)!;
     static readonly string Home = Path.Combine(Root,"SkyCoopUpdater");

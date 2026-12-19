@@ -1,6 +1,8 @@
-# Sky Co-op Crew 1.1.0 for Steam 2.61
+# Sky Co-op Crew 1.1.1 for Steam 2.61
 
-[Get the Windows update or full pack](https://github.com/Krivo-dero/SkyCoop/releases/tag/v1.1.0). Exit the game, back up the two SkyCoop DLLs and extract the ZIP next to tld.exe. Existing Crew 1.0.2 players need the Update ZIP once. Keep both Mods and SkyCoopUpdater. The Full ZIP includes the dependencies for a clean install.
+Crew 1.1.1 removes the red Sky Co-op version label during multiplayer. On Crew 1.1.0, choose **Update & Restart** at the main menu or use **Multiplayer > Check for Updates**.
+
+[Get the Windows update or full pack](https://github.com/Krivo-dero/SkyCoop/releases/tag/v1.1.1). For manual installation, exit the game, back up the two SkyCoop DLLs and extract the ZIP next to tld.exe. Existing Crew 1.0.2 players need the Update ZIP once. Keep both Mods and SkyCoopUpdater. The Full ZIP includes the dependencies for a clean install.
 
 ## Updates and patch notes
 
